@@ -145,6 +145,10 @@
                 />
               </label>
 
+            </div>
+
+            <!-- Coluna 2: Dados de Dimensão e Peso -->
+            <div class="space-y-4">
               <!-- NOVO CAMPO: TIPO DE AÇO -->
               <label class="block">
                 <span class="text-sm font-medium text-gray-700"
@@ -169,31 +173,6 @@
                 </select>
               </label>
               <!-- FIM DO NOVO CAMPO -->
-
-              <div class="flex space-x-4">
-                <label class="block flex-1">
-                  <span class="text-sm font-medium text-gray-700"
-                    >INÍCIO DO CORTE *</span
-                  >
-                  <input
-                    type="time"
-                    id="inicioCorte"
-                    required
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 focus:ring-indigo-500 focus:border-indigo-500"
-                  />
-                </label>
-                <label class="block flex-1">
-                  <span class="text-sm font-medium text-gray-700"
-                    >FIM DO CORTE *</span
-                  >
-                  <input
-                    type="time"
-                    id="fimCorte"
-                    required
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 focus:ring-indigo-500 focus:border-indigo-500"
-                  />
-                </label>
-              </div>
 
               <div class="relative">
                 <span class="text-sm font-medium text-gray-700"
@@ -227,10 +206,31 @@
                   </option>
                 </select>
               </div>
-            </div>
 
-            <!-- Coluna 2: Dados de Dimensão e Peso -->
-            <div class="space-y-4">
+              <div class="flex space-x-4">
+                <label class="block flex-1">
+                  <span class="text-sm font-medium text-gray-700"
+                    >INÍCIO DO CORTE *</span
+                  >
+                  <input
+                    type="time"
+                    id="inicioCorte"
+                    required
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 focus:ring-indigo-500 focus:border-indigo-500"
+                  />
+                </label>
+                <label class="block flex-1">
+                  <span class="text-sm font-medium text-gray-700"
+                    >FIM DO CORTE *</span
+                  >
+                  <input
+                    type="time"
+                    id="fimCorte"
+                    required
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 focus:ring-indigo-500 focus:border-indigo-500"
+                  />
+                </label>
+              </div>
               <span class="text-base font-semibold text-gray-800 block mb-2"
                 >DIMENSÃO DA PEÇA (mm)</span
               >
