@@ -103,16 +103,52 @@
                   <option value="" disabled selected>
                     Selecione a Máquina
                   </option>
-                  <option value="VBS">VBS</option>
-                  <option value="1613">1613</option>
                   <option value="COSEN">COSEN</option>
                   <option value="FRANHO">FRANHO</option>
-                  <option value="4235">4235</option>
+                  <option value="1613">1613</option>
+                  <option value="STARRET">STARRET</option>
                   <option value="HB260">HB260</option>
+                  <option value="4235">4235</option>
                   <option value="4540">4540</option>
+                  <option value="VBS">VBS</option>
                 </select>
               </label>
 
+              <!-- NOVO CAMPO: SERRA UTILIZADA (Comprimento) -->
+              <label class="block">
+                <span class="text-sm font-medium text-gray-700"
+                  >SERRA UTILIZADA (m) *</span
+                >
+                <select
+                  id="serraUtilizada"
+                  required
+                  disabled
+                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 focus:ring-indigo-500 focus:border-indigo-500 disabled:bg-gray-100"
+                >
+                  <option value="" disabled selected>
+                    Selecione a máquina primeiro
+                  </option>
+                </select>
+              </label>
+
+              <!-- NOVO CAMPO: NÚMERO DA SERRA -->
+              <label class="block">
+                <span class="text-sm font-medium text-gray-700"
+                  >NÚMERO DA SERRA *</span
+                >
+                <input
+                  type="text"
+                  id="numeroSerra"
+                  required
+                  placeholder="Ex: 015, SERRA-023"
+                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </label>
+
+            </div>
+
+            <!-- Coluna 2: Dados de Dimensão e Peso -->
+            <div class="space-y-4">
               <!-- NOVO CAMPO: TIPO DE AÇO -->
               <label class="block">
                 <span class="text-sm font-medium text-gray-700"
@@ -137,31 +173,6 @@
                 </select>
               </label>
               <!-- FIM DO NOVO CAMPO -->
-
-              <div class="flex space-x-4">
-                <label class="block flex-1">
-                  <span class="text-sm font-medium text-gray-700"
-                    >INÍCIO DO CORTE *</span
-                  >
-                  <input
-                    type="time"
-                    id="inicioCorte"
-                    required
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 focus:ring-indigo-500 focus:border-indigo-500"
-                  />
-                </label>
-                <label class="block flex-1">
-                  <span class="text-sm font-medium text-gray-700"
-                    >FIM DO CORTE *</span
-                  >
-                  <input
-                    type="time"
-                    id="fimCorte"
-                    required
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 focus:ring-indigo-500 focus:border-indigo-500"
-                  />
-                </label>
-              </div>
 
               <div class="relative">
                 <span class="text-sm font-medium text-gray-700"
@@ -195,10 +206,31 @@
                   </option>
                 </select>
               </div>
-            </div>
 
-            <!-- Coluna 2: Dados de Dimensão e Peso -->
-            <div class="space-y-4">
+              <div class="flex space-x-4">
+                <label class="block flex-1">
+                  <span class="text-sm font-medium text-gray-700"
+                    >INÍCIO DO CORTE *</span
+                  >
+                  <input
+                    type="time"
+                    id="inicioCorte"
+                    required
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 focus:ring-indigo-500 focus:border-indigo-500"
+                  />
+                </label>
+                <label class="block flex-1">
+                  <span class="text-sm font-medium text-gray-700"
+                    >FIM DO CORTE *</span
+                  >
+                  <input
+                    type="time"
+                    id="fimCorte"
+                    required
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 focus:ring-indigo-500 focus:border-indigo-500"
+                  />
+                </label>
+              </div>
               <span class="text-base font-semibold text-gray-800 block mb-2"
                 >DIMENSÃO DA PEÇA (mm)</span
               >
@@ -347,6 +379,8 @@
                 <th>PEDIDO + ITEM</th>
                 <th>DIA SEMANAL</th>
                 <th>MÁQUINA</th>
+                <th>SERRA (m)</th>
+                <th>Nº SERRA</th>
                 <th>TIPO DE AÇO</th>
                 <th>INÍCIO</th>
                 <th>FIM</th>
@@ -363,8 +397,8 @@
             >
               <!-- Os logs serão inseridos aqui pelo JavaScript -->
               <tr>
-                <!-- Colspan alterado para 12 para cobrir a nova coluna -->
-                <td colspan="12" class="text-center py-4 text-gray-500">
+                <!-- Colspan alterado para 14 para cobrir as novas colunas -->
+                <td colspan="14" class="text-center py-4 text-gray-500">
                   Carregando dados...
                 </td>
               </tr>
@@ -542,6 +576,18 @@
       // Densidade do Aço em kg/mm³ (7850 kg/m³ = 0.00785 g/cm³ = 0.00000785 kg/mm³)
       const STEEL_DENSITY_KG_PER_MM3 = 0.00000785;
 
+      // Regra de Compatibilidade Máquina × Serra
+      const MACHINE_SAW_MAP = {
+        COSEN: "7,20",
+        FRANHO: "8,95",
+        1613: "13,00",
+        STARRET: "3,18",
+        HB260: "3,92",
+        4235: "4,70",
+        4540: "4,83",
+        VBS: "7,14",
+      };
+
       // Global callback para o modal de confirmação
       let confirmCallback = null;
 
@@ -677,6 +723,32 @@
       // Adiciona listeners para cálculo do peso ao digitar as dimensões
       document.querySelectorAll(".dimension-input").forEach((input) => {
         input.addEventListener("input", calculateTheoreticalWeight);
+      });
+
+      // Lógica do dropdown dependente de Máquina x Serra
+      document.getElementById("maquina").addEventListener("change", function () {
+        const maquinaSelecionada = this.value;
+        const serraSelect = document.getElementById("serraUtilizada");
+
+        if (maquinaSelecionada) {
+          const comprimentoSerra = MACHINE_SAW_MAP[maquinaSelecionada];
+
+          // Habilita e preenche o select
+          serraSelect.disabled = false;
+          serraSelect.classList.remove("bg-gray-100");
+          serraSelect.classList.add("bg-white");
+
+          serraSelect.innerHTML = `
+            <option value="${comprimentoSerra}" selected>${comprimentoSerra} m</option>
+          `;
+        } else {
+          // Desabilita e limpa
+          serraSelect.disabled = true;
+          serraSelect.classList.remove("bg-white");
+          serraSelect.classList.add("bg-gray-100");
+          serraSelect.innerHTML =
+            '<option value="" disabled selected>Selecione a máquina primeiro</option>';
+        }
       });
 
       // Função para calcular a diferença entre dois horários (em horas decimais)
@@ -1065,6 +1137,8 @@
           // NOVO: Captura do campo PEDIDO + ITEM
           const pedidoItem = form.pedidoItem.value.trim();
           const maquina = form.maquina.value;
+          const serraUtilizada = form.serraUtilizada.value;
+          const numeroSerra = form.numeroSerra.value.trim();
           // CAPTURA DO CAMPO TIPO DE AÇO
           const tipoAco = form.tipoAco.value;
           const inicioCorte = form.inicioCorte.value;
@@ -1108,6 +1182,8 @@
             pedidoItem: pedidoItem, // NOVO CAMPO ADICIONADO
             diaSemanal,
             maquina,
+            serraUtilizada,
+            numeroSerra,
             tipoAco: tipoAco,
             inicioCorte,
             fimCorte,
@@ -1129,6 +1205,14 @@
             status.classList.remove("text-red-600");
             status.classList.add("text-green-600");
             form.reset();
+
+            // Após o reset, o dropdown de serra deve voltar ao estado inicial (desabilitado)
+            const serraSelect = document.getElementById("serraUtilizada");
+            serraSelect.disabled = true;
+            serraSelect.classList.remove("bg-white");
+            serraSelect.classList.add("bg-gray-100");
+            serraSelect.innerHTML = '<option value="" disabled selected>Selecione a máquina primeiro</option>';
+
             // Também reseta o display de peso teórico
             document.getElementById("peso-teorico-display").textContent =
               "Peso Teórico Calculado: 0.00 kg";
@@ -1203,6 +1287,8 @@
               "ITEM",
               "DIA_SEMANAL",
               "MAQUINA",
+              "SERRA_UTILIZADA_M",
+              "NUMERO_DA_SERRA",
               "TIPO_ACO",
               "INICIO_CORTE",
               "FIM_CORTE",
@@ -1241,6 +1327,8 @@
                   item,
                   log.diaSemanal || '',
                   log.maquina || '',
+                  log.serraUtilizada || '',
+                  log.numeroSerra || '',
                   log.tipoAco || '',
                   log.inicioCorte || '',
                   log.fimCorte || '',
@@ -1280,9 +1368,9 @@
         tbody.innerHTML = "";
 
         if (logs.length === 0) {
-          // Colspan ajustado para 12
+          // Colspan ajustado para 14
           tbody.innerHTML =
-            '<tr><td colspan="12" class="text-center py-4 text-gray-500">Nenhum registro encontrado. Comece a registrar acima!</td></tr>';
+            '<tr><td colspan="14" class="text-center py-4 text-gray-500">Nenhum registro encontrado. Comece a registrar acima!</td></tr>';
           return;
         }
 
@@ -1319,6 +1407,8 @@
               <td class="whitespace-nowrap font-mono text-gray-800">${pedidoItemDisplay}</td>
               <td class="whitespace-nowrap capitalize">${log.diaSemanal}</td>
               <td class="whitespace-nowrap font-medium">${log.maquina}</td>
+              <td class="whitespace-nowrap">${log.serraUtilizada || "N/A"}</td>
+              <td class="whitespace-nowrap font-mono text-xs">${log.numeroSerra || "N/A"}</td>
               <!-- DADO DA COLUNA TIPO DE AÇO -->
               <td class="whitespace-nowrap">${log.tipoAco || "N/A"}</td>
               <td class="whitespace-nowrap">${log.inicioCorte}</td>
